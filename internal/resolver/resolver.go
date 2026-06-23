@@ -83,8 +83,9 @@ type EncodableDomainResult struct {
 }
 
 type CheckResult struct {
-	Registered bool
-	Details    string
+	Registered  bool
+	Details     string
+	CreatedDate string // ISO 8601 registration date, when available (RDAP registration event or WHOIS CreatedDate)
 }
 
 func (result DomainResult) AsEncodable() EncodableDomainResult {
@@ -253,9 +254,19 @@ func (s *ResolverService) checkRDAP(ctx context.Context, domain string) (CheckRe
 		}, nil
 	}
 
+	// Extract registration date from RDAP events
+	createdDate := ""
+	for _, ev := range domainResponse.Events {
+		if ev.Action == "registration" && ev.Date != "" {
+			createdDate = ev.Date
+			break
+		}
+	}
+
 	return CheckResult{
-		Registered: true,
-		Details:    fmt.Sprintf("Rdap registered: %s", domainResponse.Status),
+		Registered:  true,
+		Details:     fmt.Sprintf("Rdap registered: %s", domainResponse.Status),
+		CreatedDate: createdDate,
 	}, nil
 }
 
@@ -355,8 +366,9 @@ func (s *ResolverService) checkWhois(ctx context.Context, domain string) (CheckR
 	}
 
 	return CheckResult{
-		Registered: true,
-		Details:    details,
+		Registered:  true,
+		Details:     details,
+		CreatedDate: created,
 	}, nil
 }
 

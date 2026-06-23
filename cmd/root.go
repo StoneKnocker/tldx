@@ -84,6 +84,7 @@ func NewRootCmd(app *config.TldxContext) *cobra.Command {
 	bindFlags(cmd, app)
 	cmd.AddCommand(NewMCPCmd(Version))
 	cmd.AddCommand(NewPresetCmd())
+	cmd.AddCommand(NewServeCmd())
 	return cmd
 }
 
